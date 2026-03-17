@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: API do GPT Juridico
+  version: 1.0.0
+  description: API para buscar materiais juridicos, obter conteudo completo e salvar apostilas.
+servers:
+  - url: https://api.seudominio.com
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /materiais/busca:
+    get:
+      operationId: buscarMaterial
+      summary: Buscar materiais juridicos no acervo
+      description: Retorna materiais com base em tema, disciplina, banca ou palavra-chave.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: colecao
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: disciplina
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: banca
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limite
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 50
+      responses:
+        "200":
+          description: Lista de materiais encontrados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resultados:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        titulo:
+                          type: string
+                        colecao:
+                          type: string
+                        disciplina:
+                          type: string
+                        resumo:
+                          type: string
+                        relevancia:
+                          type: number
+
+  /materiais/{id}:
+    get:
+      operationId: obterMaterial
+      summary: Obter material juridico completo
+      description: Retorna o conteudo integral do material selecionado.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Material completo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  titulo:
+                    type: string
+                  colecao:
+                    type: string
+                  disciplina:
+                    type: string
+                  conteudo:
+                    type: string
+                  fonte:
+                    type: string
+                  metadados:
+                    type: object
+                    additionalProperties: true
+
+  /apostilas:
+    post:
+      operationId: salvarApostila
+      summary: Salvar apostila produzida
+      description: Grava a apostila final gerada pelo GPT no sistema.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - titulo
+                - conteudo
+              properties:
+                titulo:
+                  type: string
+                conteudo:
+                  type: string
+                origem_material_id:
+                  type: string
+                disciplina:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "201":
+          description: Apostila salva com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                  url:
+                    type: string
